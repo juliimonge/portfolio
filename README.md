@@ -13,8 +13,7 @@ result, what it does *not* establish.
 Two are Python data and evaluation work; one is a TypeScript product. That is
 the honest range — I build the pipeline, and I build the thing people use.
 
-📄 **[Read the full write-up](https://claude.ai/code/artifact/a960f4ce-0bf6-4e93-a2b7-283d4fcacd72)**
-— context, design reasoning, and the questions a skeptical reviewer should ask.
+**[Read the full write-up](core-projects.html)**: context, design reasoning and limits of each project.
 
 ---
 
@@ -133,10 +132,9 @@ first one honest.
 
 ---
 
-## Access
+## Contact
 
-These repositories are currently **private**. If you are reviewing this and
-need access, ask and I will add you.
+The three repositories are public and run offline.
 
-- `julimongea@gmail.com`
+- [fractaldigitalsolutions.com](https://fractaldigitalsolutions.com)
 - Nosara, Guanacaste, Costa Rica

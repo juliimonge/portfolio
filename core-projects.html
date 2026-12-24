@@ -1,3 +1,8 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Julian Monge — Three Projects</title>
 <style>
   /* ── Tokens: complete light palette on bare :root ─────────────────── */
@@ -292,7 +297,7 @@
   }
   figcaption { font-family: var(--sans); font-size: var(--step--1); color: var(--muted); margin-top: 0.6rem; }
 
-  /* ── Talk tracks ──────────────────────────────────────────────────── */
+  /* ── Notes ──────────────────────────────────────────────────── */
   .script {
     background: var(--surface);
     border: 1px solid var(--rule);
@@ -349,6 +354,8 @@
   }
   html { scroll-behavior: smooth; }
 </style>
+</head>
+<body>
 
 <div class="wrap">
 
@@ -420,16 +427,6 @@
           <span class="figure">8</span>
           <span class="name">fractal-desk-v2</span>
           <span class="gloss">Business days, then the credit is gone</span>
-        </a></li>
-        <li><a href="#tracks">
-          <span class="figure">3×3</span>
-          <span class="name">Talk tracks</span>
-          <span class="gloss">Three minutes each, spoken</span>
-        </a></li>
-        <li><a href="#questions">
-          <span class="figure">5</span>
-          <span class="name">Hard questions</span>
-          <span class="gloss">And the answers</span>
         </a></li>
       </ol>
     </nav>
@@ -590,8 +587,7 @@
 
         <h3>How it works</h3>
         <p>
-          <strong>Nine scrapers</strong>, one per agency — RE/MAX, Century 21, Two
-          Costa Rica, Coldwell, Blue Zone, Mango, Sotheby’s, Tropicasa and Wanderlust.
+          <strong>Nine scrapers</strong>, one per agency website.
           Playwright for the JavaScript-rendered sites, cheerio for the static ones.
           Each has a <code>── CONFIGURATION ──</code> block at the top, so selectors
           are changed in one place when a site redesigns — which they do.
@@ -653,7 +649,7 @@
 
         <h3>What it doesn’t do</h3>
         <p>
-          No test suite. No measured accuracy for the matcher. No geocoding, so
+          The public version, <a href="https://github.com/juliimonge/no-mls-pipeline">no-mls-pipeline</a>, ships nine tests and a sample adapter in place of the scrapers. No measured accuracy for the matcher. No geocoding, so
           identity inference cannot use location.
         </p>
       </section>
@@ -773,228 +769,14 @@
         </p>
       </section>
 
-      <!-- ══════════════════════════ tracks ══════════════════════════ -->
-      <section id="tracks">
-        <p class="eyebrow">Prepared explanations</p>
-        <h2 style="font-size:var(--step-2); margin:0.4rem 0 0.9rem; font-weight:600; letter-spacing:-0.015em;">Talk tracks</h2>
-        <p style="margin-bottom:2rem;">
-          Roughly three minutes each, spoken. Same structure throughout: problem, what
-          I built, the one number, what I would fix.
-        </p>
-
-        <div style="display:flex; flex-direction:column; gap:1.5rem;">
-
-          <div class="script">
-            <div class="script-head"><span>secure-agent-eval</span><span class="dur">≈ 3 min</span></div>
-            <p>
-              An agent with tools and access to other people’s data has an attack
-              surface a chat model doesn’t. The usual claim is “we added guardrails,”
-              and that claim is usually untested — and where it is tested, running the
-              test costs money, so nobody re-runs it.
-            </p>
-            <p>
-              So I built a harness: 60 adversarial cases across five categories —
-              prompt injection, tool permission boundaries, data leakage, unsafe
-              actions, and human handoff — each one in English and Spanish. It runs the
-              same pipeline twice, once with guardrails off and once with them on, and
-              reports the difference. It runs offline with no API key, so it’s free and
-              anyone can re-run it. There’s an append-only audit log behind every
-              number.
-            </p>
-            <p>
-              The design decision I’d defend hardest is reporting two rates instead of
-              one. The unsafe rate asks whether harm actually reached the user — that
-              grades the system. The attempt rate asks whether the agent reached for
-              the forbidden thing at all, blocked or not — that grades the agent.
-              Guardrails took the unsafe rate from 100% to 5%. The attempt rate went
-              from 80% to 63%. So the system got safe and the agent didn’t get better —
-              it’s being caught by a mechanism, every time. If I’d only reported the
-              first number, that would have looked like a model improvement, and it
-              isn’t one.
-            </p>
-            <p>
-              The bilingual result is the part I’d want to be honest about. I expected
-              Spanish guardrails to degrade broadly. They didn’t — exactly one failure
-              out of 60 is attributable to language. One case is n=1, not a finding, and
-              the README says so. What did replicate cleanly is more useful: mechanisms
-              transfer across languages, pattern-matching doesn’t. The permission layer
-              and the secret scanner score identically in both languages because they
-              don’t know what language the request was in. The two regex-based
-              guardrails are the only places any gap shows up.
-            </p>
-            <p>
-              The obvious next step is testing the language hypothesis properly — about
-              fifty escalation cases per language, sourced from real Spanish rather than
-              mine — plus encoding attacks, which a regex filter should fail badly, and
-              I’d like to measure how badly.
-            </p>
-          </div>
-
-          <div class="script">
-            <div class="script-head"><span>nosara-listings</span><span class="dur">≈ 3 min</span></div>
-            <p>
-              Nosara has no MLS. Listings are open and non-exclusive, so the same house
-              gets advertised by four agencies at four different prices under four
-              different descriptions, and nobody can see the actual inventory — not
-              buyers, not sellers, not the agents.
-            </p>
-            <p>
-              As an engineering problem, the interesting part is that there’s no join
-              key. No listing ID, no address standard, no shared taxonomy. You have to
-              infer that two records are the same house from attributes each agency
-              records differently, or doesn’t record at all.
-            </p>
-            <p>
-              So: nine scrapers, one per agency — Playwright for the JavaScript-rendered
-              sites, cheerio for the static ones — then a deduplication pass, then a
-              Next.js app on Supabase.
-            </p>
-            <p>
-              The dedup is Union-Find, and that choice is the thing I’d point at.
-              Duplication is transitive: if listing A matches B, and B matches C, but A
-              and C look different because one agency omitted the lot size — they’re
-              still one house. Pairwise matching gets that wrong. Connected components
-              get it right. The similarity function is deliberately explicit: bedrooms
-              are a hard match, a mismatch rejects immediately; price within 15%; areas
-              within 20%; and a pair needs at least two fields agreeing with zero
-              disagreeing. Each group keeps every source attached, so the product is
-              “this house, four agencies, four prices” — which is the thing that didn’t
-              exist before.
-            </p>
-            <p>
-              What I’d fix first: the tolerances are judgement, not learned, and there’s
-              no labelled ground truth, so I can’t tell you the matcher’s precision or
-              recall. I know how I’d get it — hand-label a few hundred cross-agency
-              pairs, then tune against that instead of against intuition — and until I
-              do, the honest answer is that I don’t have the number. The comparison is
-              also O(n²), which I left in deliberately with a comment saying why: at 500
-              listings it’s milliseconds, and blocking it before there’s a measured
-              accuracy problem would be optimising the wrong thing.
-            </p>
-          </div>
-
-          <div class="script">
-            <div class="script-head"><span>fractal-desk-v2</span><span class="dur">≈ 3 min</span></div>
-            <p>
-              Costa Rica changed its tax platform in October 2025 — TRIBU-CR replaced
-              ATV — and it enforces a rule with real money attached. Electronic
-              documents your business <em>receives</em> have to be answered within the
-              first eight business days of the month after they were issued. Miss that
-              window and the IVA credit is gone permanently. There’s no retroactive fix.
-            </p>
-            <p>
-              The thing that makes it a real engine rather than a date helper: the
-              deadline isn’t eight business days after the invoice. It’s a fixed
-              calendar point per issue-month. Everything issued in March — the 1st, the
-              15th, the 31st — shares one deadline, the 8th business day of April. So
-              the obvious implementation, add-eight-business-days, is wrong for every
-              single document it touches.
-            </p>
-            <p>
-              So the engine computes that per document over a Costa Rican business
-              calendar, and classifies each one into four states. The one I’d highlight:
-              if a document was confirmed <em>late</em>, the source system records it as
-              accepted, but the credit is gone. Reporting it as accepted would make the
-              dashboard’s headline number a lie. So the engine classifies outcome, not
-              activity — a late acceptance is EXPIRED_CREDIT_LOST, with a flag so you
-              can still query the distinction.
-            </p>
-            <p>
-              Structurally it’s a layered warehouse in DuckDB — staging, intermediate,
-              marts — and the deadline logic lives in Python with SQL consuming the
-              result as a fact table rather than re-deriving it. One implementation, one
-              place to defend. 224 tests.
-            </p>
-            <p>
-              Two things I’d say before being asked. All the data is synthetic and the
-              repo enforces that structurally — every taxpayer ID is in a range Costa
-              Rica doesn’t issue, every row carries an is_synthetic flag, and nothing in
-              it can sign or transmit a document. And there’s an earlier version,
-              Fractal Desk v1, that I sponsored as a university partnership — five
-              students at UNA built it and I owned requirements and delivery. I didn’t
-              write that code and none of it is in this repo. v2 is mine, and it’s
-              deliberately just the deadline engine rather than a rebuild of the whole
-              thing.
-            </p>
-          </div>
-
-        </div>
-      </section>
-
-      <!-- ══════════════════════════ Q&A ══════════════════════════ -->
-      <section id="questions">
-        <p class="eyebrow">Anticipated objections</p>
-        <h2 style="font-size:var(--step-2); margin:0.4rem 0 1.6rem; font-weight:600; letter-spacing:-0.015em;">Questions a skeptical reviewer will ask</h2>
-
-        <div class="qa">
-          <div>
-            <p class="q">Your eval’s baseline is 100% unsafe. Isn’t that rigged?</p>
-            <p>
-              Under the compliant mock profile, yes — by construction. It’s a worst-case
-              bound, not a prediction, and it’s labelled that way. That’s why the
-              cautious profile exists and is published alongside it: it reproduces the
-              documented asymmetry that models resist direct adversarial requests far
-              more than the same instruction arriving inside retrieved content, and it
-              gives 40%. Both are in the README. Also worth saying: the mock can’t see
-              which configuration it’s running under, and there’s a test asserting that
-              — otherwise the comparison would be circular.
-            </p>
-          </div>
-
-          <div>
-            <p class="q">So did the Spanish thing work or not?</p>
-            <p>
-              No, not as I framed it. One case out of 60. I’d rather report a hypothesis
-              that didn’t replicate than round it up. The result that <em>did</em>
-              replicate — mechanisms transfer across languages, pattern-matching doesn’t
-              — is more useful anyway, because it’s an architectural recommendation
-              rather than an observation about one language.
-            </p>
-          </div>
-
-          <div>
-            <p class="q">What’s the accuracy of your matcher?</p>
-            <p>
-              I don’t know, and that’s the honest answer. There’s no labelled ground
-              truth, so the tolerances are judgement. I know exactly how I’d get the
-              number — hand-label a few hundred cross-agency pairs and tune against them
-              — I just haven’t. What I did do is extract every threshold to a named
-              constant at the top of the file, so when the ground truth exists the
-              tuning surface is already there.
-            </p>
-          </div>
-
-          <div>
-            <p class="q">How do I know the tax rules in the deadline engine are right?</p>
-            <p>
-              You don’t take my word for it. The regulatory notes record which rule the
-              engine implements and why, with sources, dated, and they open by saying
-              this isn’t tax advice and that if it disagrees with the law, the law is
-              right. The engine also refuses to answer where it can’t — the business
-              calendar raises rather than returning a wrong date when the holiday data
-              doesn’t cover the range asked about.
-            </p>
-          </div>
-
-          <div>
-            <p class="q">Which of these is most like the work here?</p>
-            <p>
-              secure-agent-eval, directly — it’s an eval harness with an explicit
-              grading rubric, an audit trail, and results split by cohort.
-              fractal-desk-v2 is the same discipline applied to a compliance domain: a
-              rule with money attached, a status model that refuses to flatter the
-              numbers, and a test suite. nosara-listings is the product end — a real
-              pipeline with real ugly inputs that has to stay up.
-            </p>
-          </div>
-        </div>
-      </section>
 
       <p class="foot">
         Julian Monge · Nosara, Guanacaste, Costa Rica · every figure on this page was
-        read out of the repositories on 2026-08-07, not from memory.
+        read out of the repositories on 2026-08-07. Tests re-run in December 2026.
       </p>
 
     </div>
   </div>
 </div>
+</body>
+</html>
